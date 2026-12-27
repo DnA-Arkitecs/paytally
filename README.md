@@ -1,10 +1,28 @@
 # PayTally
 
-**An AI billing agent for pay-per-result work, and an MCP server the client's own AI agent can settle with.** PayTally reads a month of messy work records (a calendar export, a CRM sheet, client emails), applies each client's terms, and drafts invoices where every line says why it is there and which row it came from. The owner approves with one click; only then does anything go to PayPal. Then the client's AI agent checks the bill, disputes what its records don't support, and pays through PayPal once its human approves.
+[![CI](https://github.com/DnA-Arkitecs/paytally/actions/workflows/ci.yml/badge.svg)](https://github.com/DnA-Arkitecs/paytally/actions/workflows/ci.yml)
+![Node 20+](https://img.shields.io/badge/node-20%2B-334155)
+![MCP Server](https://img.shields.io/badge/protocol-MCP-14532D)
+![License: MIT](https://img.shields.io/badge/license-MIT-334155)
 
-**Live demo:** https://paytally-wyzc.onrender.com (no sign-in; the free host can take a minute to wake). Collections dashboard: https://paytally-wyzc.onrender.com/studio.html
+**Outcome-verified AI billing engine with human-in-the-loop approval and an MCP server for client-side agent settlement.**
 
-Built for the [PayPal AI Hackathon](https://paypalaihackathon.devpost.com/) (2026).
+PayTally reads raw monthly work logs (calendar exports, CRM sheets, client emails), applies each client's contract terms in deterministic code, and drafts itemized invoices where every dollar cites its exact source row. Nothing goes to PayPal until a human clicks approve—bound to a SHA-256 hash of the exact invoice shown. Once invoiced, the client's own AI agent can inspect charges, file row-cited disputes, and trigger human-approved settlement over MCP.
+
+**Live demo:** https://paytally-wyzc.onrender.com (no sign-in; starter host may take ~45s to wake) · **Collections dashboard:** https://paytally-wyzc.onrender.com/studio.html
+
+*Originally built for the [PayPal AI Hackathon](https://paypalaihackathon.devpost.com/) (2026).*
+
+```mermaid
+flowchart LR
+    L["Raw work logs<br/>calendar, CRM, email"] --> E["Claude extraction<br/>strict JSON + row refs"]
+    E --> V["Deterministic ledger check<br/>src/ledger.js + src/terms.js"]
+    V -->|ambiguous or disputed| F["Flagged queue<br/>human bill or credit"]
+    V -->|verified lines| A["Hash-locked human approval<br/>src/approvals.js"]
+    F --> A
+    A -->|one click| P["PayPal Agent Toolkit<br/>invoice, webhook, refund"]
+    P <--> M["Client AI agent via /mcp<br/>inspect, dispute, capped pay"]
+```
 
 ![The ledger, grouped by client, with flagged lines waiting on the owner](docs/hosted-ledger.jpg)
 
@@ -69,6 +87,7 @@ What failed on the way, and what changed: an early settlement run kept a charge 
 Requires Node 20 or later.
 
 ```bash
+git clone https://github.com/DnA-Arkitecs/paytally.git && cd paytally
 npm install
 npm start
 ```
@@ -90,7 +109,7 @@ npm run smoke:sandbox [base URL] [--browser]  # runs the whole flow against the 
 
 ## Deploy (Render)
 
-`render.yaml` is a Blueprint for one web service: build command `npm install`, start command `npm start`. Environment: `PAYPAL_MODE=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and optionally `ANTHROPIC_API_KEY`. Optional limits for a public demo: `PAYTALLY_LIVE_SETTLEMENTS` (live agent runs per server, default 6), `PAYTALLY_LIVE_RULINGS` (live dispute rulings, default 12), `PAYTALLY_STUDIO_TURNS` (dashboard assistant turns, default 80). `AG_STUDIO` takes an AG Studio license key; without one Studio shows its trial watermark. Render's free tier keeps no disk between restarts, so each restart is a fresh demo. Each browser's demo lives in `var/demos/<id>/`; scripts and tests without the cookie share `var/state.json`.
+`render.yaml` is a Blueprint for one web service: build command `npm install`, start command `npm start`. Environment: `PAYPAL_MODE=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and optionally `ANTHROPIC_API_KEY`. Optional limits for a public demo: `PAYTALLY_LIVE_SETTLEMENTS` (live agent runs per server, default 6), `PAYTALLY_LIVE_RULINGS` (live dispute rulings, default 12), `PAYTALLY_STUDIO_TURNS` (dashboard assistant turns, default 80). `AG_STUDIO` takes an AG Studio license key; without one Studio shows its trial watermark. Render's starter tier keeps no disk between restarts, so each restart is a fresh demo. Each browser's demo lives in `var/demos/<id>/`; scripts and tests without the cookie share `var/state.json`.
 
 ## Demo data
 
@@ -98,7 +117,7 @@ Everything in `data/` is invented: the agency (Lanternfish Leads), its three cli
 
 ## Status
 
-Built and hosted: invoicing through the PayPal Agent Toolkit, paid by webhook, overdue reminders, Claude dispute replies that cite the source row, the client's agent settling over MCP, saved-card payments and real refunds in the PayPal sandbox, the AG Studio dashboard, and a separate demo for each browser. The Devpost write-up is in `docs/devpost-submission.md`; next, the video (`docs/video-script.md`).
+Live hosted demo (`24/24` automated tests passing in CI): invoicing through the PayPal Agent Toolkit, webhook settlement verification, overdue reminders, row-cited Claude dispute rulings, client-side MCP settlement, saved-card sandbox payments and refunds, AG Studio dashboard, and per-browser isolated demo sessions. Architecture write-up: [docs/devpost-submission.md](docs/devpost-submission.md).
 
 ## License
 
