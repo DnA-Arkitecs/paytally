@@ -1,0 +1,20 @@
+# paytally
+
+> Outcome-verified AI billing engine with SHA-256 hash-locked human invoice approval and a Streamable HTTP MCP server (`/mcp`) for client-side AI agent audit, row-cited disputes, and capped settlement.
+
+## Connect an MCP Client Instantly (Live Hosted Sandbox)
+```bash
+claude mcp add --transport http paytally https://paytally-wyzc.onrender.com/mcp --header "Authorization: Bearer demo-mesa-ridge"
+```
+
+## Local Quickstart & Tests
+- Install & start: `npm install && npm start` (`http://localhost:3000`, `/studio.html`, `/mcp`)
+- Run unit tests: `npm test`
+
+## MCP Tools Exposed (`/mcp`)
+- `get_ledger` — Read itemized client ledger lines and source row citations.
+- `explain_charge` — Retrieve contract clause and raw calendar/CRM/email proof for a line item.
+- `dispute_line` — File a row-cited dispute for human review.
+- `get_dispute` — Poll dispute ruling and revised invoice total.
+- `approve_and_pay` — Settle approved invoice within code-enforced spending cap.
+- `get_payment` — Verify PayPal capture/refund webhook status.
