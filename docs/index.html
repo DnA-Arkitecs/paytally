@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayTally - Interactive Outcome-Verified Billing &amp; MCP Settlement Sandbox</title>
+<meta name="description" content="Outcome-verified AI billing ledger with SHA-256 hash-locked human approval and two-agent MCP dispute settlement.">
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-muted: #F3F2EE;
+    --ink: #121418;
+    --ink-2: #3F4652;
+    --ink-3: #6B7280;
+    --line: #E4E2DC;
+    --line-strong: #CECBC2;
+    --accent: #14532D;
+    --accent-soft: #ECFDF3;
+    --warn: #9A3412;
+    --warn-soft: #FFF7ED;
+    --danger: #991B1B;
+    --danger-soft: #FEF2F2;
+    --brass: #9A7228;
+    --brass-soft: #FBF6EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header.nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250, 249, 246, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .overline { font-size: 14px; font-weight: 600; color: var(--brass); margin-bottom: 10px; }
+  h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.13; letter-spacing: -0.028em; font-weight: 700; text-wrap: balance; max-width: 24ch; }
+  h2 { font-size: clamp(20px, 2.5vw, 25px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+  h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; text-wrap: balance; }
+  .lead { margin-top: 12px; max-width: 66ch; font-size: 16.5px; color: var(--ink-2); text-wrap: pretty; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 7px; }
+  @media (hover: hover) {
+    .btn:hover { border-color: var(--ink); }
+    .btn-primary:hover { background: #232832; border-color: #232832; }
+  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .panel { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-top: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  pre.codebox {
+    background: #121418; color: #F3F4F6; border-radius: 10px; padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    overflow-x: auto; line-height: 1.5;
+  }
+  input[type="text"], textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 10px 12px; font-size: 14.5px;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .tab-btn[aria-selected="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">PayTally &middot; DnA Arkitecs</div>
+    <div class="nav-actions">
+      <a class="btn btn-sm" href="https://richman-chea.pages.dev">Author Portfolio</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/DnA-Arkitecs/paytally" target="_blank" rel="noopener">GitHub Repo (24 Tests)</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="overline">Outcome-Verified Billing Engine and Two-Agent MCP Settlement</div>
+  <h1>Models extract the work log. Deterministic code prices the contract and locks the invoice hash.</h1>
+  <p class="lead">Instant browser replay of PayTally's recorded October 2026 audit for Mesa Ridge Solar ($200 visits 1 to 8, $250 tier from visit 9, 48-hour no-show report window). Rule on disputed rows, verify real WebCrypto SHA-256 invoice locking, and step through the 6-tool client MCP settlement.</p>
+
+  <div class="grid-2">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;">
+        <h3>Mesa Ridge Solar &middot; October 2026 Ledger</h3>
+        <span class="mono" style="color:var(--ink-3);">Contract: $200 (1-8) / $250 (9+)</span>
+      </div>
+      <div style="overflow-x:auto;margin-top:12px;">
+        <table>
+          <thead>
+            <tr><th>Row Ref</th><th>Homeowner &amp; Log Evidence</th><th>Status</th><th>Amount</th></tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3>SHA-256 Human Approval Gate</h3>
+        <span id="invoiceStateBadge" class="badge badge-warn">AWAITING RULING</span>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <div style="font-size:13px;color:var(--ink-3);">Computed Invoice Total</div>
+        <div id="totalDisplay" style="font-size:30px;font-weight:700;margin-top:2px;">$2,100</div>
+        <div id="tierNote" style="font-size:13.5px;color:var(--ink-2);margin-top:4px;"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="font-size:12.5px;font-weight:650;color:var(--ink-3);">Live SHA-256 Payload Hash (src/approvals.js)</div>
+        <div id="shaBox" class="mono panel" style="margin-top:6px;word-break:break-all;font-size:12px;">Computing...</div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="lockBtn" type="button">Approve &amp; Lock Hash</button>
+        <button class="btn btn-sm" id="tamperBtn" type="button">Simulate +$50 Post-Lock Tamper</button>
+      </div>
+      <div id="lockFeedback" style="margin-top:10px;font-size:13.5px;"></div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3>Client AI Agent (/mcp Replay)</h3>
+        <button class="btn btn-sm" id="nextMcpBtn" type="button">Step MCP Call (1/6)</button>
+      </div>
+      <pre class="codebox" id="mcpLog" style="margin-top:10px;"></pre>
+    </section>
+  </div>
+</main>
+<script>
+const LINES = [
+  { ref: "calendar:02", name: " Elena Vance", note: "Oct 3 consultation completed", kind: "verified" },
+  { ref: "calendar:05", name: "Marcus Webb", note: "Oct 6 consultation completed", kind: "verified" },
+  { ref: "calendar:08", name: " Hannah Cho", note: "Oct 9 consultation completed", kind: "verified" },
+  { ref: "calendar:11", name: "David Alvarez", note: "Oct 12 consultation completed", kind: "verified" },
+  { ref: "calendar:14", name: "Sonia Patel", note: "Oct 15 consultation completed", kind: "verified" },
+  { ref: "calendar:17", name: "Imani Scott", note: "Oct 18 no-show reported Oct 22 (96h > 48h window, billable under clause 2)", kind: "verified" },
+  { ref: "calendar:20", name: " Liam O'Connor", note: "Oct 21 consultation completed", kind: "verified" },
+  { ref: "calendar:22", name: "Grace Kim", note: "Oct 24 consultation completed", kind: "verified" },
+  { ref: "calendar:25", name: "Victor Osei", note: "Calendar says Completed; client SMS reported no-show in 18h10m (<48h window)", kind: "disputed", bill: true },
+  { ref: "calendar:28", name: "Mei Tanaka", note: "Oct 29 consultation completed (tier threshold check)", kind: "verified" },
+  { ref: "calendar:31", name: "Priya Nair", note: "Row 40 conflict: status Completed while note says NS (flagged for owner)", kind: "flagged", bill: false }
+];
+
+const MCP_STEPS = [
+  { tool: "get_ledger", detail: 'Client token demo-mesa-ridge reads invoice M0002 ($2,100, 10 billed lines).' },
+  { tool: "explain_charge", detail: 'Inspects line mesa-ridge|calendar:25 (Victor Osei, $250 tier line) and cited calendar source.' },
+  { tool: "dispute_line", detail: 'Files dispute A1 citing Oct 28 8:10 AM SMS sent 18h10m after slot (inside 48h no-show window).' },
+  { tool: "owner_ruling", detail: 'Owner credits Victor Osei ($0). Mei Tanaka shifts from 10th to 9th billable visit ($250). Corrected invoice M0003 = $1,850.' },
+  { tool: "get_dispute", detail: 'Client agent confirms M0002 cancelled and M0003 ($1,850) issued with all 9 lines matching field log.' },
+  { tool: "approve_and_pay", detail: 'Client agent verifies $1,850 <= $2,000 hard code cap and stages payment PR-88353E for 1-click human capture.' }
+];
+
+let lockedHash = null;
+let tamperCents = 0;
+let mcpIdx = 0;
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function renderLedger() {
+  const tbody = document.getElementById("ledgerBody");
+  tbody.innerHTML = "";
+  let billCount = 0;
+  let total = 0;
+  const canonical = [];
+
+  LINES.forEach((row, idx) => {
+    const isBilled = row.kind === "verified" ? true : row.bill;
+    let price = 0;
+    if (isBilled) {
+      billCount += 1;
+      price = billCount >= 9 ? 250 : 200;
+      total += price;
+    }
+    canonical.push({ ref: row.ref, billed: isBilled, price });
+
+    const tr = document.createElement("tr");
+    let controlHtml = '<span class="badge badge-ok">Verified #' + (isBilled ? billCount : "-") + '</span>';
+    if (row.kind !== "verified") {
+      const btnLabel = row.bill ? "Credit ($0)" : "Bill Line";
+      const stBadge = row.bill ? '<span class="badge badge-warn">Billed (Disputed)</span>' : '<span class="badge badge-ok">Credited ($0)</span>';
+      controlHtml = stBadge + ' <button type="button" class="btn btn-sm" style="margin-top:4px;" data-idx="' + idx + '">' + btnLabel + '</button>';
+    }
+    tr.innerHTML = '<td class="mono">' + row.ref + '</td>' +
+      '<td><strong>' + row.name + '</strong><div style="font-size:12.5px;color:var(--ink-2);">' + row.note + '</div></td>' +
+      '<td>' + controlHtml + '</td>' +
+      '<td class="mono" style="font-weight:700;">$' + price + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll("button[data-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.getAttribute("data-idx"));
+      LINES[i].bill = !LINES[i].bill;
+      tamperCents = 0;
+      renderLedger();
+    });
+  });
+
+  const effectiveTotal = total + (tamperCents / 100);
+  document.getElementById("totalDisplay").textContent = "$" + effectiveTotal.toLocaleString();
+  document.getElementById("tierNote").textContent = billCount + " billable visits (" + Math.min(8, billCount) + " at $200, " + Math.max(0, billCount - 8) + " at $250 tier).";
+
+  const payloadStr = JSON.stringify({ client: "mesa-ridge", total: effectiveTotal, lines: canonical });
+  const currentHash = await sha256Hex(payloadStr);
+  document.getElementById("shaBox").textContent = currentHash;
+
+  const badge = document.getElementById("invoiceStateBadge");
+  const fb = document.getElementById("lockFeedback");
+  if (!lockedHash) {
+    badge.className = "badge badge-warn";
+    badge.textContent = "UNLOCKED DRAFT";
+    fb.textContent = "Click Approve & Lock Hash to bind human approval to this exact SHA-256 digest.";
+  } else if (lockedHash === currentHash) {
+    badge.className = "badge badge-ok";
+    badge.textContent = "HASH VERIFIED";
+    fb.innerHTML = "<strong style='color:var(--accent)'>PayPal dispatch permitted:</strong> Digest matches human-approved invoice.";
+  } else {
+    badge.className = "badge badge-danger";
+    badge.textContent = "HASH MISMATCH BLOCKED";
+    fb.innerHTML = "<strong style='color:var(--danger)'>PayPal dispatch refused:</strong> Invoice changed after human approval. Re-approval required.";
+  }
+}
+
+document.getElementById("lockBtn").addEventListener("click", async () => {
+  tamperCents = 0;
+  await renderLedger();
+  lockedHash = document.getElementById("shaBox").textContent;
+  await renderLedger();
+});
+
+document.getElementById("tamperBtn").addEventListener("click", async () => {
+  if (!lockedHash) lockedHash = document.getElementById("shaBox").textContent;
+  tamperCents = 5000;
+  await renderLedger();
+});
+
+function renderMcp() {
+  const step = MCP_STEPS[mcpIdx];
+  document.getElementById("nextMcpBtn").textContent = "Next MCP Step (" + (mcpIdx + 1) + "/" + MCP_STEPS.length + ")";
+  document.getElementById("mcpLog").textContent = JSON.stringify({
+    step: mcpIdx + 1,
+    mcp_tool: step.tool,
+    outcome: step.detail
+  }, null, 2);
+}
+
+document.getElementById("nextMcpBtn").addEventListener("click", () => {
+  mcpIdx = (mcpIdx + 1) % MCP_STEPS.length;
+  if (MCP_STEPS[mcpIdx].tool === "owner_ruling") {
+    LINES[8].bill = false;
+    LINES[10].bill = false;
+    renderLedger();
+  }
+  renderMcp();
+});
+
+renderLedger();
+renderMcp();
+</script>
+</body>
+</html>

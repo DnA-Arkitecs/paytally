@@ -9,7 +9,7 @@
 
 PayTally reads raw monthly work logs (calendar exports, CRM sheets, client emails), applies each client's contract terms in deterministic code, and drafts itemized invoices where every dollar cites its exact source row. Nothing goes to PayPal until a human clicks approve—bound to a SHA-256 hash of the exact invoice shown. Once invoiced, the client's own AI agent can inspect charges, file row-cited disputes, and trigger human-approved settlement over MCP.
 
-**Live demo:** https://paytally-wyzc.onrender.com (no sign-in; starter host may take ~45s to wake) · **Collections dashboard:** https://paytally-wyzc.onrender.com/studio.html
+**Instant Interactive Browser Sandbox (0 cold-start):** https://dna-arkitecs.github.io/paytally/ · **Full Express/PayPal Host:** `npm start` locally or Render Blueprint (`render.yaml`)
 
 *Originally built for the [PayPal AI Hackathon](https://paypalaihackathon.devpost.com/) (2026).*
 
